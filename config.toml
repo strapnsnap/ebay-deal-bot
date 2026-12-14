@@ -1,0 +1,72 @@
+# ============================================================
+#  eBay deal bot settings. Edit freely; the bot reloads this
+#  file every check, so no restart is needed.
+# ============================================================
+
+[defaults]
+check_every_minutes = 5        # how often to check eBay
+results_per_search  = 50       # newest listings looked at per search
+conditions          = ["USED"] # USED, NEW, UNSPECIFIED, etc.
+max_price           = 40       # eBay-side price cap (before shipping)
+max_total           = 50       # price + shipping must be at or under this
+quiet_first_run     = true     # first run just remembers what's already listed
+
+# Your sizes. A listing only alerts if one of these appears in the title.
+# Set check_sizes = false on a search (e.g. lots, helmets) to skip this.
+sizes = [9, 9.5, 10, 10.5, 11, 11.5, 12]
+
+# Listings with any of these words in the title are skipped.
+exclude_words = [
+  "toddler", "infant", "baby", "kids", "youth", "gs", "grade school",
+  "box only", "no shoes", "laces only", "insoles", "replacement studs",
+  "soccer", "baseball", "lacrosse", "golf", "custom painted",
+  "read description", "for parts", "broken"
+]
+
+# ------------------------------------------------------------
+#  Searches. Copy a block to add one; set enabled = false to pause.
+# ------------------------------------------------------------
+
+[[search]]
+name  = "Nike Vapor cleats"
+query = "nike vapor football cleats"
+max_total = 45
+
+[[search]]
+name  = "Jordan cleats"
+query = "jordan football cleats"
+max_total = 55
+
+[[search]]
+name  = "Adidas cleats"
+query = "adidas football cleats"
+must_include_any = ["freak", "adizero"]
+max_total = 40
+
+[[search]]
+name  = "Cleat lots"
+query = "football cleats lot"
+check_sizes = false   # lots have mixed sizes
+max_price = 80
+max_total = 95
+
+[[search]]
+name  = "Misspelled cleats"
+query = "football cleets"
+max_total = 45
+
+[[search]]
+name  = "Riddell helmets"
+query = "riddell speedflex helmet"
+check_sizes = false
+exclude_words = ["mini", "pocket pro", "replica", "speed flex mini", "decal"]
+max_price = 120
+max_total = 145
+
+[[search]]
+name  = "Schutt helmets"
+query = "schutt f7 helmet"
+check_sizes = false
+exclude_words = ["mini", "replica", "decal"]
+max_price = 120
+max_total = 145
