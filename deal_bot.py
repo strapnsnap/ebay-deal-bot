@@ -259,7 +259,7 @@ def run_pass(cfg, ebay, webhook, seen_path):
     defaults = cfg.get("defaults", {})
     searches = [s for s in cfg.get("search", []) if s.get("enabled", True)]
     seen = load_seen(seen_path)
-    first_run = seen is None
+    first_run = not seen
     seen = seen or []
     seen_set = set(seen)
     sent = 0
