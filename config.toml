@@ -55,11 +55,15 @@ name  = "Misspelled cleats"
 query = "football cleets"
 max_total = 38
 
+# Helmet searches skip parts-only listings (a face mask, visor, etc. on its own)
+# but keep full helmets listed "with face mask" or "w/ facemask".
 [[search]]
 name  = "Riddell helmets"
 query = "riddell speedflex helmet"
 check_sizes = false
 exclude_words = ["mini", "pocket pro", "replica", "speed flex mini", "decal"]
+parts_words = ["face mask", "facemask", "chin strap", "chinstrap", "visor", "jaw pads", "bumper", "mask only"]
+keep_if_words = ["w/", "with", "includes", "complete", "+ face", "& face", "and face"]
 max_price = 120
 max_total = 145
 
@@ -68,5 +72,7 @@ name  = "Schutt helmets"
 query = "schutt f7 helmet"
 check_sizes = false
 exclude_words = ["mini", "replica", "decal"]
+parts_words = ["face mask", "facemask", "chin strap", "chinstrap", "visor", "jaw pads", "bumper", "mask only"]
+keep_if_words = ["w/", "with", "includes", "complete", "+ face", "& face", "and face"]
 max_price = 120
 max_total = 145

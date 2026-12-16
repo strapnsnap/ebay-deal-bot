@@ -181,6 +181,14 @@ def passes(item, search, defaults):
     if any(has_word(low, w) for w in exclude):
         return False, "excluded word"
 
+    # Parts-only listings (e.g. "Face Mask" alone) are skipped, but a full item
+    # listed "with face mask" / "w/ facemask" is kept.
+    parts = defaults.get("parts_words", []) + search.get("parts_words", [])
+    if parts and any(has_word(low, w) for w in parts):
+        keep = search.get("keep_if_words", defaults.get("keep_if_words", []))
+        if not any(k.lower() in low for k in keep):
+            return False, "parts only"
+
     must = search.get("must_include_any", [])
     if must and not any(has_word(low, w) for w in must):
         return False, "missing required word"
