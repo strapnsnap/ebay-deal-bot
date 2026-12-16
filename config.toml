@@ -20,7 +20,7 @@ exclude_words = [
   "toddler", "infant", "baby", "kids", "youth", "gs", "grade school",
   "box only", "no shoes", "laces only", "insoles", "replacement studs",
   "soccer", "baseball", "lacrosse", "golf", "custom painted",
-  "read description", "for parts", "broken"
+  "read description", "for parts", "broken", "shark"
 ]
 
 # ------------------------------------------------------------
