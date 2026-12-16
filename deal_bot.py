@@ -62,6 +62,17 @@ def save_seen(path, seen):
     path.write_text(json.dumps(seen[-MAX_SEEN:]))
 
 
+def webhook_for(search, default):
+    """A search with channel = "cleats" posts to the DISCORD_WEBHOOK_CLEATS secret.
+    If that secret isn't set, it falls back to the main DISCORD_WEBHOOK_URL."""
+    ch = str(search.get("channel", "")).strip()
+    if ch:
+        url = os.environ.get(f"DISCORD_WEBHOOK_{ch.upper()}", "").strip()
+        if url:
+            return url
+    return default
+
+
 def env(name):
     val = os.environ.get(name, "").strip()
     if not val:
@@ -274,6 +285,7 @@ def run_pass(cfg, ebay, webhook, seen_path):
 
     for s in searches:
         name = s.get("name", s["query"])
+        hook = webhook_for(s, webhook)
         try:
             items = ebay.search(s, defaults)
         except requests.RequestException as e:
@@ -291,7 +303,7 @@ def run_pass(cfg, ebay, webhook, seen_path):
             ok, _why = passes(item, s, defaults)
             if ok:
                 try:
-                    post_discord(webhook, item, name)
+                    post_discord(hook, item, name)
                     sent += 1
                 except requests.RequestException as e:
                     log(f"Discord post failed: {e}")

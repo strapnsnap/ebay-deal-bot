@@ -25,26 +25,32 @@ exclude_words = [
 
 # ------------------------------------------------------------
 #  Searches. Copy a block to add one; set enabled = false to pause.
+#  channel = "cleats" sends alerts to the DISCORD_WEBHOOK_CLEATS secret,
+#  channel = "helmets" to DISCORD_WEBHOOK_HELMETS. No secret? -> main channel.
 # ------------------------------------------------------------
 
 [[search]]
 name  = "Nike Vapor cleats"
+channel = "cleats"
 query = "nike vapor football cleats"
 max_total = 38
 
 [[search]]
 name  = "Jordan cleats"
+channel = "cleats"
 query = "jordan football cleats"
 max_total = 48
 
 [[search]]
 name  = "Adidas cleats"
+channel = "cleats"
 query = "adidas football cleats"
 must_include_any = ["freak", "adizero"]
 max_total = 35
 
 [[search]]
 name  = "Cleat lots"
+channel = "cleats"
 query = "football cleats lot"
 check_sizes = false   # lots have mixed sizes
 max_price = 80
@@ -52,6 +58,7 @@ max_total = 95
 
 [[search]]
 name  = "Misspelled cleats"
+channel = "cleats"
 query = "football cleets"
 max_total = 38
 
@@ -59,6 +66,7 @@ max_total = 38
 # but keep full helmets listed "with face mask" or "w/ facemask".
 [[search]]
 name  = "Riddell helmets"
+channel = "helmets"
 query = "riddell speedflex helmet"
 check_sizes = false
 exclude_words = ["mini", "pocket pro", "replica", "speed flex mini", "decal"]
@@ -69,6 +77,7 @@ max_total = 145
 
 [[search]]
 name  = "Schutt helmets"
+channel = "helmets"
 query = "schutt f7 helmet"
 check_sizes = false
 exclude_words = ["mini", "replica", "decal"]
