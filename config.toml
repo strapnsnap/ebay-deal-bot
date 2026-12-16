@@ -30,18 +30,18 @@ exclude_words = [
 [[search]]
 name  = "Nike Vapor cleats"
 query = "nike vapor football cleats"
-max_total = 45
+max_total = 38
 
 [[search]]
 name  = "Jordan cleats"
 query = "jordan football cleats"
-max_total = 55
+max_total = 48
 
 [[search]]
 name  = "Adidas cleats"
 query = "adidas football cleats"
 must_include_any = ["freak", "adizero"]
-max_total = 40
+max_total = 35
 
 [[search]]
 name  = "Cleat lots"
@@ -53,7 +53,7 @@ max_total = 95
 [[search]]
 name  = "Misspelled cleats"
 query = "football cleets"
-max_total = 45
+max_total = 38
 
 [[search]]
 name  = "Riddell helmets"
