@@ -27,6 +27,8 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_CLEATS: ${{ secrets.DISCORD_WEBHOOK_CLEATS }}
+          DISCORD_WEBHOOK_HELMETS: ${{ secrets.DISCORD_WEBHOOK_HELMETS }}
         run: python deal_bot.py --once
       - name: Save seen listings
         run: |
