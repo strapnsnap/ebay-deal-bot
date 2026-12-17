@@ -50,16 +50,21 @@ def load_config(path):
 
 
 def load_seen(path):
+    """Returns (ids, seeded_search_names). Each search gets one silent first run
+    the first time it appears, so adding a search never floods Discord."""
     if not path.exists():
-        return None  # None = first run
+        return [], set()
     try:
-        return json.loads(path.read_text())
+        data = json.loads(path.read_text())
     except (json.JSONDecodeError, OSError):
-        return []
+        return [], set()
+    if isinstance(data, list):  # old format: re-seed every search once, quietly
+        return data, set()
+    return data.get("ids", []), set(data.get("seeded", []))
 
 
-def save_seen(path, seen):
-    path.write_text(json.dumps(seen[-MAX_SEEN:]))
+def save_seen(path, seen, seeded):
+    path.write_text(json.dumps({"ids": seen[-MAX_SEEN:], "seeded": sorted(seeded)}))
 
 
 def webhook_for(search, default):
@@ -344,11 +349,11 @@ def _send(webhook, payload):
 def run_pass(cfg, ebay, webhook, seen_path):
     defaults = cfg.get("defaults", {})
     searches = [s for s in cfg.get("search", []) if s.get("enabled", True)]
-    seen = load_seen(seen_path)
-    first_run = not seen
-    seen = seen or []
+    seen, seeded = load_seen(seen_path)
     seen_set = set(seen)
     sent = 0
+    quiet = defaults.get("quiet_first_run", True)
+    newly_seeded = []
 
     for s in searches:
         name = s.get("name", s["query"])
@@ -359,14 +364,17 @@ def run_pass(cfg, ebay, webhook, seen_path):
             log(f"Search '{name}' failed: {e}")
             continue
 
+        first_time = quiet and name not in seeded
+        if first_time:
+            newly_seeded.append(name)
         for item in items:
             iid = item.get("itemId")
             if not iid or iid in seen_set:
                 continue
             seen.append(iid)
             seen_set.add(iid)
-            if first_run and defaults.get("quiet_first_run", True):
-                continue  # don't flood Discord with old listings on day one
+            if first_time:
+                continue  # new search: remember what's already listed, don't alert
             ok, _why = passes(item, s, defaults)
             if ok:
                 dest = hook
@@ -380,12 +388,11 @@ def run_pass(cfg, ebay, webhook, seen_path):
                     log(f"Discord post failed: {e}")
         time.sleep(1)  # be polite between searches
 
-    save_seen(seen_path, seen)
-    if first_run and defaults.get("quiet_first_run", True):
-        log(f"First run: remembered {len(seen)} existing listings, no alerts sent. "
-            "New listings will alert from the next check.")
-    else:
-        log(f"Checked {len(searches)} searches, sent {sent} alerts.")
+    seeded.update(newly_seeded)
+    save_seen(seen_path, seen, seeded)
+    if newly_seeded:
+        log(f"New searches seeded quietly (no alerts): {', '.join(newly_seeded)}")
+    log(f"Checked {len(searches)} searches, sent {sent} alerts.")
 
 
 def main():
