@@ -11,6 +11,14 @@ max_price           = 40       # eBay-side price cap (before shipping)
 max_total           = 50       # price + shipping must be at or under this
 quiet_first_run     = true     # first run just remembers what's already listed
 
+# Profit math for searches that have resale values (sneakers):
+# est. profit = resale x (1 - fee_rate) - supplies - (price + shipping) x (1 + tax_rate)
+fee_rate      = 0.136   # eBay's cut of the sale
+tax_rate      = 0.07    # sales tax you pay when buying
+supplies      = 10      # cleaning / restoration supplies per pair
+min_profit    = 35      # only alert if the pair should clear this
+offer_stretch = 1.25    # Best Offer listings up to 25% over target still alert
+
 # Your sizes. A listing only alerts if one of these appears in the title.
 # Set check_sizes = false on a search (e.g. lots, helmets) to skip this.
 sizes = [9, 9.5, 10, 10.5, 11, 11.5, 12]
@@ -90,3 +98,38 @@ parts_words = ["face mask", "facemask", "chin strap", "chinstrap", "visor", "jaw
 keep_if_words = ["w/", "with", "includes", "complete", "+ face", "& face", "and face"]
 max_price = 120
 max_total = 145
+
+# ============================================================
+#  SNEAKERS: profit-scored. Each colorway keyword has an
+#  ESTIMATED resale for a cleaned, worn pair. These are starting
+#  guesses. Check sold listings and tune them as you sell.
+#  Earlier keywords win, so keep "bred toe" above "bred".
+#  Titles with paint-damage words go to #repaints instead.
+# ============================================================
+
+[[search]]
+name    = "Jordan 4"
+channel = "sneakers"
+query   = "air jordan 4 retro"
+exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
+repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
+repaint_channel = "repaints"
+resale_by_keyword = { "bred" = 200, "black cat" = 170, "thunder" = 170, "fire red" = 160, "white cement" = 150, "military black" = 140 }
+
+[[search]]
+name    = "Jordan 1 High OG"
+channel = "sneakers"
+query   = "air jordan 1 retro high og"
+exclude_words = ["low", "mid", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
+repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
+repaint_channel = "repaints"
+resale_by_keyword = { "bred toe" = 180, "chicago" = 200, "bred" = 180, "banned" = 180, "royal" = 150, "shadow" = 130 }
+
+[[search]]
+name    = "Jordan 11"
+channel = "sneakers"
+query   = "air jordan 11 retro"
+exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
+repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
+repaint_channel = "repaints"
+resale_by_keyword = { "concord" = 140, "gratitude" = 140, "bred" = 130, "space jam" = 130, "cool grey" = 120, "72-10" = 90 }

@@ -65,12 +65,22 @@ def save_seen(path, seen):
 def webhook_for(search, default):
     """A search with channel = "cleats" posts to the DISCORD_WEBHOOK_CLEATS secret.
     If that secret isn't set, it falls back to the main DISCORD_WEBHOOK_URL."""
-    ch = str(search.get("channel", "")).strip()
+    ch = str(search if isinstance(search, str) else search.get("channel", "")).strip()
     if ch:
-        url = os.environ.get(f"DISCORD_WEBHOOK_{ch.upper()}", "").strip()
+        key = f"DISCORD_WEBHOOK_{ch.upper()}"
+        url = os.environ.get(key, "").strip() or _all_secrets().get(key, "").strip()
         if url:
             return url
     return default
+
+
+def _all_secrets():
+    """GitHub can pass every repo secret as one JSON blob (ALL_SECRETS), so a new
+    channel only needs a new secret, not a workflow edit."""
+    try:
+        return json.loads(os.environ.get("ALL_SECRETS", "") or "{}")
+    except json.JSONDecodeError:
+        return {}
 
 
 def env(name):
@@ -111,6 +121,10 @@ class Ebay:
     def search(self, search, defaults):
         filters = []
         max_price = search.get("max_price", defaults.get("max_price"))
+        if search.get("resale_by_keyword") or search.get("resale"):
+            top = max([*(search.get("resale_by_keyword") or {}).values(), search.get("resale", 0)])
+            _, max_buy, _ = profit_numbers(0, float(top), defaults)
+            max_price = int(max_buy * defaults.get("offer_stretch", 1.25)) + 1
         if max_price:
             filters.append(f"price:[..{max_price}],priceCurrency:USD")
         conditions = search.get("conditions", defaults.get("conditions", ["USED"]))
@@ -170,6 +184,27 @@ def item_price(item):
             return None
 
 
+def resale_for(title_low, search):
+    """Colorway-based resale estimate: the first keyword found in the title wins."""
+    table = search.get("resale_by_keyword") or {}
+    for kw, value in table.items():
+        if has_word(title_low, kw):
+            return float(value), kw
+    if search.get("resale"):
+        return float(search["resale"]), None
+    return None, None
+
+
+def profit_numbers(total, resale, defaults):
+    fee = defaults.get("fee_rate", 0.136)
+    tax = defaults.get("tax_rate", 0.07)
+    supplies = defaults.get("supplies", 10)
+    min_profit = defaults.get("min_profit", 35)
+    est_profit = resale * (1 - fee) - supplies - total * (1 + tax)
+    max_buy = (resale * (1 - fee) - supplies - min_profit) / (1 + tax)  # price + shipping
+    return est_profit, max_buy, min_profit
+
+
 def is_best_offer(item):
     return "BEST_OFFER" in (item.get("buyingOptions") or [])
 
@@ -213,6 +248,22 @@ def passes(item, search, defaults):
         return False, "no price"
     ship = shipping_cost(item)
     total = price + (ship or 0)
+
+    if search.get("resale_by_keyword") or search.get("resale"):
+        resale, _kw = resale_for(low, search)
+        if resale is None:
+            return False, "colorway not on list"
+        est_profit, max_buy, min_profit = profit_numbers(total, resale, defaults)
+        if est_profit < min_profit:
+            # A Best Offer listing a bit over target is still worth an offer.
+            stretch = defaults.get("offer_stretch", 1.25)
+            if not (is_best_offer(item) and total <= max_buy * stretch):
+                return False, "profit too low"
+        sizes = search.get("sizes", defaults.get("sizes", []))
+        if sizes and search.get("check_sizes", True) and not size_in_title(title, sizes):
+            return False, "size not in title"
+        return True, ""
+
     max_total = search.get("max_total", defaults.get("max_total"))
     # Listings that take offers get a higher ceiling, since you can talk them down.
     if is_best_offer(item):
@@ -229,7 +280,7 @@ def passes(item, search, defaults):
 
 # ---------------------------------------------------------------- Discord
 
-def post_discord(webhook, item, search_name, target=None):
+def post_discord(webhook, item, search_name, target=None, search=None, defaults=None):
     price = item_price(item)
     ship = shipping_cost(item)
     ship_txt = "Free" if ship == 0 else (f"${ship:.2f}" if ship is not None else "See listing")
@@ -243,6 +294,13 @@ def post_discord(webhook, item, search_name, target=None):
         {"name": "Condition", "value": item.get("condition", "?"), "inline": True},
         {"name": "Search", "value": search_name, "inline": True},
     ]
+    if search and (search.get("resale_by_keyword") or search.get("resale")):
+        resale, kw = resale_for(item.get("title", "").lower(), search)
+        total = (price or 0) + (ship or 0)
+        est_profit, max_buy, _ = profit_numbers(total, resale, defaults or {})
+        target = max_buy
+        fields.append({"name": "Est. resale", "value": f"${resale:.0f}" + (f" ({kw})" if kw else ""), "inline": True})
+        fields.append({"name": "Est. profit at this price", "value": f"${est_profit:.0f}", "inline": True})
     if is_best_offer(item):
         fields.append({"name": "Best Offer", "value": "Yes" + (f" · aim for ≤ ${target:.0f} total" if target else ""), "inline": True})
     seller = item.get("seller") or {}
@@ -311,8 +369,12 @@ def run_pass(cfg, ebay, webhook, seen_path):
                 continue  # don't flood Discord with old listings on day one
             ok, _why = passes(item, s, defaults)
             if ok:
+                dest = hook
+                rp = s.get("repaint_words", [])
+                if rp and any(has_word(item.get("title", "").lower(), w) for w in rp):
+                    dest = webhook_for(s.get("repaint_channel", "repaints"), hook)
                 try:
-                    post_discord(hook, item, name, s.get("max_total", defaults.get("max_total")))
+                    post_discord(dest, item, name, s.get("max_total", defaults.get("max_total")), s, defaults)
                     sent += 1
                 except requests.RequestException as e:
                     log(f"Discord post failed: {e}")
