@@ -31,7 +31,6 @@ jobs:
           DISCORD_WEBHOOK_HELMETS: ${{ secrets.DISCORD_WEBHOOK_HELMETS }}
           DISCORD_WEBHOOK_SNEAKERS: ${{ secrets.DISCORD_WEBHOOK_SNEAKERS }}
           DISCORD_WEBHOOK_REPAINTS: ${{ secrets.DISCORD_WEBHOOK_REPAINTS }}
-          ALL_SECRETS: ${{ toJSON(secrets) }}
         run: python deal_bot.py --once
       - name: Save seen listings
         run: |
