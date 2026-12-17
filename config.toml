@@ -33,34 +33,39 @@ exclude_words = [
 name  = "Nike Vapor cleats"
 channel = "cleats"
 query = "nike vapor football cleats"
-max_total = 38
+max_total = 22         # Buy It Now: price + shipping
+max_total_offer = 32   # "or Best Offer" listings you can negotiate down
 
 [[search]]
 name  = "Jordan cleats"
 channel = "cleats"
 query = "jordan football cleats"
-max_total = 48
+max_total = 28
+max_total_offer = 38
 
 [[search]]
 name  = "Adidas cleats"
 channel = "cleats"
 query = "adidas football cleats"
 must_include_any = ["freak", "adizero"]
-max_total = 35
+max_total = 20
+max_total_offer = 28
 
 [[search]]
 name  = "Cleat lots"
 channel = "cleats"
 query = "football cleats lot"
 check_sizes = false   # lots have mixed sizes
-max_price = 80
-max_total = 95
+max_price = 70
+max_total = 60         # about $20 a pair for a 3-pair lot
+max_total_offer = 80
 
 [[search]]
 name  = "Misspelled cleats"
 channel = "cleats"
 query = "football cleets"
-max_total = 38
+max_total = 22
+max_total_offer = 32
 
 # Helmet searches skip parts-only listings (a face mask, visor, etc. on its own)
 # but keep full helmets listed "with face mask" or "w/ facemask".

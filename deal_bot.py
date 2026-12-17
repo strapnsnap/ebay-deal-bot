@@ -170,6 +170,10 @@ def item_price(item):
             return None
 
 
+def is_best_offer(item):
+    return "BEST_OFFER" in (item.get("buyingOptions") or [])
+
+
 def has_word(text, phrase):
     """Whole-word match, so 'gs' doesn't match 'wings' and 'kids' doesn't match 'kidskin'."""
     return re.search(rf"(?<![a-z0-9]){re.escape(phrase.lower())}(?![a-z0-9])", text) is not None
@@ -210,6 +214,9 @@ def passes(item, search, defaults):
     ship = shipping_cost(item)
     total = price + (ship or 0)
     max_total = search.get("max_total", defaults.get("max_total"))
+    # Listings that take offers get a higher ceiling, since you can talk them down.
+    if is_best_offer(item):
+        max_total = search.get("max_total_offer", defaults.get("max_total_offer", max_total))
     if max_total and total > max_total:
         return False, "over max total"
 
@@ -222,7 +229,7 @@ def passes(item, search, defaults):
 
 # ---------------------------------------------------------------- Discord
 
-def post_discord(webhook, item, search_name):
+def post_discord(webhook, item, search_name, target=None):
     price = item_price(item)
     ship = shipping_cost(item)
     ship_txt = "Free" if ship == 0 else (f"${ship:.2f}" if ship is not None else "See listing")
@@ -236,6 +243,8 @@ def post_discord(webhook, item, search_name):
         {"name": "Condition", "value": item.get("condition", "?"), "inline": True},
         {"name": "Search", "value": search_name, "inline": True},
     ]
+    if is_best_offer(item):
+        fields.append({"name": "Best Offer", "value": "Yes" + (f" · aim for ≤ ${target:.0f} total" if target else ""), "inline": True})
     seller = item.get("seller") or {}
     if seller.get("feedbackPercentage"):
         fields.append({
@@ -303,7 +312,7 @@ def run_pass(cfg, ebay, webhook, seen_path):
             ok, _why = passes(item, s, defaults)
             if ok:
                 try:
-                    post_discord(hook, item, name)
+                    post_discord(hook, item, name, s.get("max_total", defaults.get("max_total")))
                     sent += 1
                 except requests.RequestException as e:
                     log(f"Discord post failed: {e}")
