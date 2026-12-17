@@ -29,6 +29,8 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_WEBHOOK_CLEATS: ${{ secrets.DISCORD_WEBHOOK_CLEATS }}
           DISCORD_WEBHOOK_HELMETS: ${{ secrets.DISCORD_WEBHOOK_HELMETS }}
+          DISCORD_WEBHOOK_SNEAKERS: ${{ secrets.DISCORD_WEBHOOK_SNEAKERS }}
+          DISCORD_WEBHOOK_REPAINTS: ${{ secrets.DISCORD_WEBHOOK_REPAINTS }}
           ALL_SECRETS: ${{ toJSON(secrets) }}
         run: python deal_bot.py --once
       - name: Save seen listings
@@ -36,4 +38,10 @@ jobs:
           git config user.name "deal-bot"
           git config user.email "deal-bot@users.noreply.github.com"
           git add seen.json
-          git diff --cached --quiet || git commit -m "Update seen listings" && git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Update seen listings"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 5
+          done
+          echo "Could not save seen listings this time; next run will catch up."
