@@ -127,9 +127,10 @@ class Ebay:
         filters = []
         max_price = search.get("max_price", defaults.get("max_price"))
         if search.get("resale_by_keyword") or search.get("resale"):
+            mc = math_cfg(search, defaults)
             top = max([*(search.get("resale_by_keyword") or {}).values(), search.get("resale", 0)])
-            _, max_buy, _ = profit_numbers(0, float(top), defaults)
-            max_price = int(max_buy * defaults.get("offer_stretch", 1.25)) + 1
+            _, max_buy, _ = profit_numbers(0, float(top), mc)
+            max_price = max(int(max_buy * mc.get("offer_stretch", 1.25)) + 1, 1)
         if max_price:
             filters.append(f"price:[..{max_price}],priceCurrency:USD")
         conditions = search.get("conditions", defaults.get("conditions", ["USED"]))
@@ -214,6 +215,31 @@ def scored_resale(title_low, search, defaults):
     return resale, kw, no_box
 
 
+MATH_KEYS = ("fee_rate", "tax_rate", "supplies", "min_profit", "offer_stretch")
+
+
+def math_cfg(search, defaults):
+    """Defaults, with any profit-math setting a search overrides (e.g. min_profit)."""
+    cfg = dict(defaults)
+    cfg.update({k: search[k] for k in MATH_KEYS if k in search})
+    return cfg
+
+
+def seller_ok(item, search, defaults):
+    """Skip sellers below the feedback bar (fewer fakes on wide sneaker searches)."""
+    min_pct = search.get("min_seller_pct", defaults.get("min_seller_pct"))
+    min_cnt = search.get("min_seller_count", defaults.get("min_seller_count"))
+    if not min_pct and not min_cnt:
+        return True
+    seller = item.get("seller") or {}
+    try:
+        pct = float(seller.get("feedbackPercentage", 0))
+        cnt = int(seller.get("feedbackScore", 0))
+    except (TypeError, ValueError):
+        return False
+    return (not min_pct or pct >= float(min_pct)) and (not min_cnt or cnt >= int(min_cnt))
+
+
 def profit_numbers(total, resale, defaults):
     fee = defaults.get("fee_rate", 0.136)
     tax = defaults.get("tax_rate", 0.07)
@@ -269,13 +295,16 @@ def passes(item, search, defaults):
     total = price + (ship or 0)
 
     if search.get("resale_by_keyword") or search.get("resale"):
+        mc = math_cfg(search, defaults)
+        if not seller_ok(item, search, defaults):
+            return False, "seller feedback too low"
         resale, _kw, _nb = scored_resale(low, search, defaults)
         if resale is None:
             return False, "colorway not on list"
-        est_profit, max_buy, min_profit = profit_numbers(total, resale, defaults)
+        est_profit, max_buy, min_profit = profit_numbers(total, resale, mc)
         if est_profit < min_profit:
             # A Best Offer listing a bit over target is still worth an offer.
-            stretch = defaults.get("offer_stretch", 1.25)
+            stretch = mc.get("offer_stretch", 1.25)
             if not (is_best_offer(item) and total <= max_buy * stretch):
                 return False, "profit too low"
         sizes = search.get("sizes", defaults.get("sizes", []))
@@ -316,7 +345,7 @@ def post_discord(webhook, item, search_name, target=None, search=None, defaults=
     if search and (search.get("resale_by_keyword") or search.get("resale")):
         resale, kw, no_box = scored_resale(item.get("title", "").lower(), search, defaults or {})
         total = (price or 0) + (ship or 0)
-        est_profit, max_buy, _ = profit_numbers(total, resale, defaults or {})
+        est_profit, max_buy, _ = profit_numbers(total, resale, math_cfg(search, defaults or {}))
         target = max_buy
         fields.append({"name": "Est. resale", "value": f"${resale:.0f}" + (f" ({kw})" if kw else ""), "inline": True})
         cut = float((defaults or {}).get("no_box_discount", 30))

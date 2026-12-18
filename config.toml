@@ -116,6 +116,8 @@ query   = "air jordan 4 retro"
 exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
 repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
 repaint_channel = "repaints"
+min_seller_pct   = 95    # seller feedback % at least
+min_seller_count = 10    # and at least this many ratings
 resale_by_keyword = { "bred" = 200, "black cat" = 170, "thunder" = 170, "fire red" = 160, "white cement" = 150, "military black" = 140 }
 
 [[search]]
@@ -125,6 +127,8 @@ query   = "air jordan 1 retro high og"
 exclude_words = ["low", "mid", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
 repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
 repaint_channel = "repaints"
+min_seller_pct   = 95    # seller feedback % at least
+min_seller_count = 10    # and at least this many ratings
 resale_by_keyword = { "patent bred" = 120, "bred patent" = 120, "hyper royal" = 95, "bred toe" = 180, "chicago" = 200, "bred" = 180, "banned" = 180, "royal" = 150, "shadow" = 130 }
 
 [[search]]
@@ -134,4 +138,47 @@ query   = "air jordan 11 retro"
 exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
 repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
 repaint_channel = "repaints"
+min_seller_pct   = 95    # seller feedback % at least
+min_seller_count = 10    # and at least this many ratings
 resale_by_keyword = { "concord" = 140, "gratitude" = 140, "bred" = 130, "space jam" = 130, "cool grey" = 120, "72-10" = 90 }
+
+# ------------------------------------------------------------
+#  Added Dec 2026: wider sneaker reach with a $50 profit bar.
+#  Resale values are ESTIMATES for cleaned, worn pairs. Tune them.
+# ------------------------------------------------------------
+
+[[search]]
+name    = "Jordan 3"
+query   = "air jordan 3 retro"
+channel = "sneakers"
+exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
+repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
+repaint_channel = "repaints"
+min_seller_pct   = 95    # seller feedback % at least
+min_seller_count = 10    # and at least this many ratings
+min_profit = 50          # newer, wider searches need a bigger margin to alert
+resale_by_keyword = { "white cement" = 170, "black cement" = 110 }
+
+[[search]]
+name    = "Jordan 6"
+query   = "air jordan 6 retro"
+channel = "sneakers"
+exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
+repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
+repaint_channel = "repaints"
+min_seller_pct   = 95    # seller feedback % at least
+min_seller_count = 10    # and at least this many ratings
+min_profit = 50          # newer, wider searches need a bigger margin to alert
+resale_by_keyword = { "black infrared" = 170 }
+
+[[search]]
+name    = "Jordan 12"
+query   = "air jordan 12 retro"
+channel = "sneakers"
+exclude_words = ["low", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
+repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
+repaint_channel = "repaints"
+min_seller_pct   = 95    # seller feedback % at least
+min_seller_count = 10    # and at least this many ratings
+min_profit = 50          # newer, wider searches need a bigger margin to alert
+resale_by_keyword = { "flu game" = 140 }
