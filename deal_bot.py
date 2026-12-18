@@ -200,6 +200,20 @@ def resale_for(title_low, search):
     return None, None
 
 
+def says_no_box(title_low, defaults):
+    words = defaults.get("no_box_words", [])
+    return any(has_word(title_low, w) for w in words)
+
+
+def scored_resale(title_low, search, defaults):
+    """Resale estimate, lowered when the title says there's no box."""
+    resale, kw = resale_for(title_low, search)
+    no_box = says_no_box(title_low, defaults)
+    if resale is not None and no_box:
+        resale -= float(defaults.get("no_box_discount", 30))
+    return resale, kw, no_box
+
+
 def profit_numbers(total, resale, defaults):
     fee = defaults.get("fee_rate", 0.136)
     tax = defaults.get("tax_rate", 0.07)
@@ -255,7 +269,7 @@ def passes(item, search, defaults):
     total = price + (ship or 0)
 
     if search.get("resale_by_keyword") or search.get("resale"):
-        resale, _kw = resale_for(low, search)
+        resale, _kw, _nb = scored_resale(low, search, defaults)
         if resale is None:
             return False, "colorway not on list"
         est_profit, max_buy, min_profit = profit_numbers(total, resale, defaults)
@@ -300,11 +314,14 @@ def post_discord(webhook, item, search_name, target=None, search=None, defaults=
         {"name": "Search", "value": search_name, "inline": True},
     ]
     if search and (search.get("resale_by_keyword") or search.get("resale")):
-        resale, kw = resale_for(item.get("title", "").lower(), search)
+        resale, kw, no_box = scored_resale(item.get("title", "").lower(), search, defaults or {})
         total = (price or 0) + (ship or 0)
         est_profit, max_buy, _ = profit_numbers(total, resale, defaults or {})
         target = max_buy
         fields.append({"name": "Est. resale", "value": f"${resale:.0f}" + (f" ({kw})" if kw else ""), "inline": True})
+        cut = float((defaults or {}).get("no_box_discount", 30))
+        fields.append({"name": "Box", "value": (f"⚠️ NO BOX per title (resale lowered ${cut:.0f})" if no_box
+                                                else "Not mentioned: check the photos"), "inline": False})
         fields.append({"name": "Est. profit at this price", "value": f"${est_profit:.0f}", "inline": True})
     if is_best_offer(item):
         fields.append({"name": "Best Offer", "value": "Yes" + (f" · aim for ≤ ${target:.0f} total" if target else ""), "inline": True})

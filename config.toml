@@ -18,6 +18,8 @@ tax_rate      = 0.07    # sales tax you pay when buying
 supplies      = 10      # cleaning / restoration supplies per pair
 min_profit    = 35      # only alert if the pair should clear this
 offer_stretch = 1.25    # Best Offer listings up to 25% over target still alert
+no_box_discount = 30    # lower the resale estimate by this when the title says no box
+no_box_words  = ["no box", "no og box", "no original box", "without box", "box not included", "missing box", "no lid", "replacement box"]
 
 # Your sizes. A listing only alerts if one of these appears in the title.
 # Set check_sizes = false on a search (e.g. lots, helmets) to skip this.
