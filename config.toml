@@ -125,7 +125,7 @@ query   = "air jordan 1 retro high og"
 exclude_words = ["low", "mid", "ps", "td", "preschool", "womens", "women's", "wmns", "rep", "replica", "ua", "fake", "custom", "box only"]
 repaint_words = ["paint chipping", "chipped paint", "cracked paint", "paint cracking", "needs paint", "needs repaint", "peeling paint"]
 repaint_channel = "repaints"
-resale_by_keyword = { "bred toe" = 180, "chicago" = 200, "bred" = 180, "banned" = 180, "royal" = 150, "shadow" = 130 }
+resale_by_keyword = { "patent bred" = 120, "bred patent" = 120, "hyper royal" = 95, "bred toe" = 180, "chicago" = 200, "bred" = 180, "banned" = 180, "royal" = 150, "shadow" = 130 }
 
 [[search]]
 name    = "Jordan 11"
